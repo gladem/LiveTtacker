@@ -7,6 +7,6 @@ struct LiveTrackerApp: App {
         WindowGroup {
             ContentView()
         }
-        .modelContainer(for: [Session.self, Hand.self, Player.self])
+        .modelContainer(for: [Session.self, Hand.self, Player.self, StreetAction.self])
     }
 }

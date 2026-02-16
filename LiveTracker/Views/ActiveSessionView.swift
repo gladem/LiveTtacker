@@ -15,10 +15,8 @@ struct ActiveSessionView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            // Header stats
             headerCard
 
-            // Hand history
             if sortedHands.isEmpty {
                 Spacer()
                 VStack(spacing: 12) {
@@ -36,7 +34,6 @@ struct ActiveSessionView: View {
                 .listStyle(.plain)
             }
 
-            // Bottom action bar
             bottomBar
         }
         .navigationTitle(session.location)
@@ -118,9 +115,9 @@ struct HandRowView: View {
     let hand: Hand
 
     var body: some View {
-        HStack {
-            // Hand number + position
-            VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 6) {
+            // Top line: hand number, position, result
+            HStack {
                 HStack(spacing: 6) {
                     Text("#\(hand.handNumber)")
                         .font(.subheadline.bold().monospacedDigit())
@@ -131,48 +128,104 @@ struct HandRowView: View {
                         .background(.blue.opacity(0.2))
                         .clipShape(Capsule())
                 }
-                HStack(spacing: 6) {
-                    Text(hand.preflop.rawValue)
+
+                if let villain = hand.villain {
+                    Text("vs \(villain.name)")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
-                    if let villain = hand.villain {
-                        Text("vs \(villain.name)")
-                            .font(.caption)
-                            .foregroundStyle(.orange)
+                        .foregroundStyle(.orange)
+                }
+
+                if hand.isBluff {
+                    Text("BLUFF")
+                        .font(.caption2.bold())
+                        .foregroundStyle(.orange)
+                }
+
+                Spacer()
+
+                // Stack info
+                if hand.heroStackSize != nil || hand.villainStackSize != nil {
+                    HStack(spacing: 6) {
+                        if let hs = hand.heroStackSize {
+                            Text("H:$\(hs)")
+                                .font(.caption2.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                        }
+                        if let vs = hand.villainStackSize {
+                            Text("V:$\(vs)")
+                                .font(.caption2.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                        }
                     }
-                    if hand.isBluff {
-                        Text("BLUFF")
-                            .font(.caption2.bold())
-                            .foregroundStyle(.orange)
+                }
+
+                Text(hand.result >= 0 ? "+$\(hand.result)" : "-$\(abs(hand.result))")
+                    .font(.headline.monospacedDigit())
+                    .foregroundStyle(hand.result >= 0 ? .green : .red)
+                    .frame(minWidth: 70, alignment: .trailing)
+            }
+
+            // Street action timeline
+            if !hand.streetActions.isEmpty {
+                HStack(spacing: 2) {
+                    ForEach(hand.sortedActions) { sa in
+                        HStack(spacing: 2) {
+                            Text(streetAbbrev(sa.street))
+                                .font(.caption2.bold())
+                                .foregroundStyle(.secondary)
+                            Text(sa.action.rawValue)
+                                .font(.caption2)
+                                .foregroundStyle(actionColor(sa.action))
+                            if let amount = sa.betAmount, amount > 0 {
+                                Text("$\(amount)")
+                                    .font(.caption2.monospacedDigit())
+                                    .foregroundStyle(actionColor(sa.action))
+                            }
+                        }
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 2)
+                        .background(actionColor(sa.action).opacity(0.1))
+                        .clipShape(RoundedRectangle(cornerRadius: 4))
+
+                        if sa.street != hand.sortedActions.last?.street {
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 7))
+                                .foregroundStyle(.tertiary)
+                        }
                     }
                 }
             }
 
-            Spacer()
-
-            // Stack info (compact)
-            if hand.heroStackSize != nil || hand.villainStackSize != nil {
-                VStack(alignment: .trailing, spacing: 1) {
-                    if let hs = hand.heroStackSize {
-                        Text("H: $\(hs)")
-                            .font(.caption2.monospacedDigit())
-                            .foregroundStyle(.secondary)
-                    }
-                    if let vs = hand.villainStackSize {
-                        Text("V: $\(vs)")
-                            .font(.caption2.monospacedDigit())
-                            .foregroundStyle(.secondary)
-                    }
-                }
+            // Board cards if present
+            let boardText = hand.sortedActions.compactMap(\.boardCards).joined(separator: " | ")
+            if !boardText.isEmpty {
+                Text(boardText)
+                    .font(.caption.monospaced())
+                    .foregroundStyle(.secondary)
             }
-
-            // Result
-            Text(hand.result >= 0 ? "+$\(hand.result)" : "-$\(abs(hand.result))")
-                .font(.headline.monospacedDigit())
-                .foregroundStyle(hand.result >= 0 ? .green : .red)
-                .frame(minWidth: 70, alignment: .trailing)
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, 4)
+    }
+
+    private func streetAbbrev(_ street: Street) -> String {
+        switch street {
+        case .preflop: return "PF"
+        case .flop: return "F"
+        case .turn: return "T"
+        case .river: return "R"
+        }
+    }
+
+    private func actionColor(_ action: StreetActionType) -> Color {
+        switch action {
+        case .fold: return .gray
+        case .check: return .teal
+        case .call: return .green
+        case .bet, .raise: return .orange
+        case .threeBet: return .red
+        case .fourBetPlus: return .purple
+        case .allIn: return .pink
+        }
     }
 }
 
@@ -180,5 +233,5 @@ struct HandRowView: View {
     NavigationStack {
         ActiveSessionView(session: Session(location: "Bellagio", stakes: "1/3 NL", buyIn: 300))
     }
-    .modelContainer(for: [Session.self, Hand.self, Player.self], inMemory: true)
+    .modelContainer(for: [Session.self, Hand.self, Player.self, StreetAction.self], inMemory: true)
 }

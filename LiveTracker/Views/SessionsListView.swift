@@ -112,5 +112,5 @@ struct SessionRowView: View {
 
 #Preview {
     SessionsListView()
-        .modelContainer(for: [Session.self, Hand.self, Player.self], inMemory: true)
+        .modelContainer(for: [Session.self, Hand.self, Player.self, StreetAction.self], inMemory: true)
 }

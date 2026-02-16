@@ -20,6 +20,7 @@
 		AA000011 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA100011; };
 		AA000012 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA100012; };
 		AA000013 /* Enums.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100013; };
+		AA000014 /* StreetAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100014; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -36,6 +37,7 @@
 		AA100011 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		AA100012 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		AA100013 /* Enums.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Enums.swift; sourceTree = "<group>"; };
+		AA100014 /* StreetAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreetAction.swift; sourceTree = "<group>"; };
 		AA200001 /* LiveTracker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LiveTracker.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -78,6 +80,7 @@
 				AA100003 /* Session.swift */,
 				AA100004 /* Hand.swift */,
 				AA100005 /* Player.swift */,
+				AA100014 /* StreetAction.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -191,6 +194,7 @@
 				AA000008 /* ActiveSessionView.swift in Sources */,
 				AA000009 /* SessionSummaryView.swift in Sources */,
 				AA000010 /* LogHandView.swift in Sources */,
+				AA000014 /* StreetAction.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

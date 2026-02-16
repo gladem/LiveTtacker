@@ -44,6 +44,26 @@ struct SessionSummaryView: View {
             .sorted { abs($0.1) > abs($1.1) }
     }
 
+    private var profitByStreet: [(Street, Int, Int)] {
+        var results: [Street: (profit: Int, count: Int)] = [:]
+        for hand in session.hands {
+            let lastStreet = hand.lastStreet
+            let entry = results[lastStreet] ?? (profit: 0, count: 0)
+            results[lastStreet] = (profit: entry.profit + hand.result, count: entry.count + 1)
+        }
+        return Street.allCases.compactMap { street in
+            guard let entry = results[street] else { return nil }
+            return (street, entry.profit, entry.count)
+        }
+    }
+
+    private var showdownStats: (won: Int, lost: Int, total: Int) {
+        let showdownHands = session.hands.filter { $0.wentToShowdown }
+        let won = showdownHands.filter { $0.result > 0 }.count
+        let lost = showdownHands.filter { $0.result < 0 }.count
+        return (won: won, lost: lost, total: showdownHands.count)
+    }
+
     var body: some View {
         List {
             // Overview
@@ -87,6 +107,16 @@ struct SessionSummaryView: View {
                             .foregroundStyle(.secondary)
                     }
                 }
+
+                if showdownStats.total > 0 {
+                    HStack {
+                        Text("Showdowns")
+                        Spacer()
+                        Text("\(showdownStats.won)W / \(showdownStats.lost)L (\(showdownStats.total) total)")
+                            .font(.subheadline.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                    }
+                }
             } header: {
                 Text("Summary")
             }
@@ -101,6 +131,26 @@ struct SessionSummaryView: View {
                                 .font(.subheadline.bold())
                                 .frame(width: 40, alignment: .leading)
                             Text("\(handCount) hands")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            Spacer()
+                            Text(result >= 0 ? "+$\(result)" : "-$\(abs(result))")
+                                .font(.subheadline.monospacedDigit())
+                                .foregroundStyle(result >= 0 ? .green : .red)
+                        }
+                    }
+                }
+            }
+
+            // By street ended
+            if !profitByStreet.isEmpty {
+                Section("By Street Reached") {
+                    ForEach(profitByStreet, id: \.0) { street, result, count in
+                        HStack {
+                            Text(street.rawValue)
+                                .font(.subheadline.bold())
+                                .frame(width: 70, alignment: .leading)
+                            Text("\(count) hands")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                             Spacer()
@@ -147,5 +197,5 @@ struct SessionSummaryView: View {
     NavigationStack {
         SessionSummaryView(session: Session(location: "Bellagio", stakes: "1/3 NL", buyIn: 300))
     }
-    .modelContainer(for: [Session.self, Hand.self, Player.self], inMemory: true)
+    .modelContainer(for: [Session.self, Hand.self, Player.self, StreetAction.self], inMemory: true)
 }
